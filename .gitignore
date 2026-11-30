@@ -1,0 +1,26 @@
+node_modules/
+
+# Secrets and local config
+.env
+.env.*
+!.env.example
+
+# Models and audio
+models/
+*.bin
+*.gguf
+*.onnx
+*.onnx.json
+*.wav
+*.webm
+*.mp4
+*.m4a
+*.mp3
+*.ogg
+*.aiff
+recordings/
+
+# Logs and OS files
+*.log
+logs/
+.DS_Store

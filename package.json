@@ -1,0 +1,22 @@
+{
+  "name": "hermes-push-to-talk",
+  "version": "0.1.0",
+  "description": "Push-to-talk web page for Hermes Agent: speak, local Whisper transcribes, Hermes answers out loud. Built for a car browser, works on phones.",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node src/server.ts",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit",
+    "token": "node scripts/gen-token.ts",
+    "smoke": "node scripts/smoke.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.8.3"
+  }
+}
