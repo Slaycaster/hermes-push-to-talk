@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Starts hermes-push-to-talk at login and restarts it if it dies.
+  1. Replace YOUR_USER below (launchd does not expand ~).
+  2. Check the node path with `which node` (Homebrew on Apple Silicon: /opt/homebrew/bin/node).
+  3. cp deploy/launchd/local.hermes-push-to-talk.plist ~/Library/LaunchAgents/
+     launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.hermes-push-to-talk.plist
+  To start on boot without anyone at the keyboard, turn on automatic login for this user
+  (System Settings > Users & Groups), the same way you keep Hermes's gateway running.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>local.hermes-push-to-talk</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>/opt/homebrew/bin/node</string>
+    <string>/Users/YOUR_USER/hermes-push-to-talk/src/server.ts</string>
+  </array>
+
+  <key>WorkingDirectory</key>
+  <string>/Users/YOUR_USER/hermes-push-to-talk</string>
+
+  <key>EnvironmentVariables</key>
+  <dict>
+    <!-- ffmpeg and whisper live in Homebrew; say lives in /usr/bin. -->
+    <key>PATH</key>
+    <string>/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>ThrottleInterval</key>
+  <integer>10</integer>
+
+  <key>StandardOutPath</key>
+  <string>/Users/YOUR_USER/Library/Logs/hermes-push-to-talk.log</string>
+  <key>StandardErrorPath</key>
+  <string>/Users/YOUR_USER/Library/Logs/hermes-push-to-talk.log</string>
+</dict>
+</plist>

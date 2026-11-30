@@ -1,0 +1,11 @@
+# Cloudflare Tunnel: gives the Mac Mini an https:// address without opening ports.
+# Copy to ~/.cloudflared/config.yml and fill in the tunnel id and your hostname.
+# Setup steps are in the README under "HTTPS".
+
+tunnel: YOUR-TUNNEL-UUID
+credentials-file: /Users/YOUR_USER/.cloudflared/YOUR-TUNNEL-UUID.json
+
+ingress:
+  - hostname: ptt.example.com
+    service: http://127.0.0.1:8765
+  - service: http_status:404
