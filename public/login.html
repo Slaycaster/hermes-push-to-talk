@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0d10">
+  <meta name="robots" content="noindex">
+  <title>Hermes Push-to-Talk</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+</head>
+<body data-state="idle" class="login">
+  <main class="locked">
+    <h1>Locked</h1>
+    <p id="msg">Open your bookmarked link. It ends with <code>#key=</code> and your access token.</p>
+    <form id="form" autocomplete="off">
+      <label for="key">Or paste the access token</label>
+      <input id="key" name="key" type="password" autocapitalize="off" spellcheck="false" required>
+      <button type="submit" class="small">Unlock</button>
+    </form>
+  </main>
+  <script src="/login.js"></script>
+</body>
+</html>
