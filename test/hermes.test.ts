@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { HermesClient, HermesError, localDate, parseSse } from "../src/hermes.ts";
+import { cleanReply, HermesClient, HermesError, localDate, parseSse } from "../src/hermes.ts";
 import { fakeFetch, streamOf, testConfig } from "./helpers.ts";
 
 const sse = (pieces: string[], status = 200) =>
@@ -122,4 +122,27 @@ test("falls back to a plain JSON completion", async () => {
   );
   const r = await new HermesClient(testConfig().hermes, fn).ask("x");
   assert.equal(r.text, "Plain.");
+});
+
+test("cleanReply drops citation markers and keeps entity names", () => {
+  const S = "", E = "", SEP = "";
+  assert.equal(
+    cleanReply(`"The Lord is my shepherd." ${S}cite${SEP}turn158561view0${E}`),
+    `"The Lord is my shepherd."`,
+  );
+  assert.equal(
+    cleanReply(`Showers tonight ${S}cite${SEP}turn5search2${SEP}turn7forecast0${E}.`),
+    "Showers tonight.",
+  );
+  assert.equal(cleanReply(`Rain in ${S}entity${SEP}["place","Springfield"]${E} later.`), "Rain in Springfield later.");
+  assert.equal(cleanReply(`Stray ${S}marker here.`), "Stray marker here.");
+  assert.equal(cleanReply("Mostly cloudy citeturn530416forecast0turn530416forecast1"), "Mostly cloudy");
+  assert.equal(cleanReply("See the notes 【4:0†notes.txt】."), "See the notes.");
+  assert.equal(cleanReply("Plain text, nothing to do."), "Plain text, nothing to do.");
+});
+
+test("replies come back without citation markers", async () => {
+  const { fn } = fakeFetch(() => sse([chunk("It will rain "), chunk("citeturn1search0.", "stop")]));
+  const r = await new HermesClient(testConfig().hermes, fn).ask("weather");
+  assert.equal(r.text, "It will rain.");
 });

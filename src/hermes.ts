@@ -9,6 +9,36 @@ import type { Config } from "./config.ts";
 
 type Fetch = typeof fetch;
 
+// Some models (OpenAI ones with web search, for example) put source markers in
+// the reply text, wrapped in private-use characters:
+//   \uE200cite\uE202turn0search2\uE201            (a citation: drop it)
+//   \uE200entity\uE202["place","Manila"]\uE201    (a named thing: keep the name)
+// They show up as boxes plus "citeturn0search2" on screen and get read aloud,
+// so remove them before the reply goes anywhere.
+export function cleanReply(text: string): string {
+  return text
+    .replace(/\uE200([^\uE201]*)\uE201/g, (_m, inner: string) => entityName(inner))
+    .replace(/[\uE000-\uF8FF]/g, "")
+    // The same markers after something dropped the private-use characters.
+    .replace(/\b(?:cite|navlist)(?:turn\d+[a-z_]+\d+)+/gi, "")
+    // Assistants-style file citations: 【4:0†source】
+    .replace(/【[^】\n]*†[^】\n]*】/g, "")
+    .replace(/[ \t]+([.,;:!?])/g, "$1")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/[ \t]+$/gm, "");
+}
+
+function entityName(inner: string): string {
+  const parts = inner.split("\uE202");
+  if (parts[0] !== "entity" || parts.length < 2) return "";
+  try {
+    const value: unknown = JSON.parse(parts[1]);
+    return Array.isArray(value) && typeof value[1] === "string" ? value[1] : "";
+  } catch {
+    return "";
+  }
+}
+
 export class HermesError extends Error {
   status: number | null;
   code: string | null;
@@ -188,7 +218,7 @@ export class HermesClient {
       throw new HermesError(`Hermes could not finish: ${msg}`, null, typeof error === "object" ? error?.code ?? null : null);
     }
     if (finishReason === "cancelled") throw new HermesError("Hermes cancelled the turn");
-    const reply = text.trim();
+    const reply = cleanReply(text).trim();
     if (!reply) throw new HermesError("Hermes returned an empty reply");
     // finish_reason "length" still carries a usable wrap-up answer.
     return { text: reply, finishReason, sessionId };

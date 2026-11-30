@@ -73,7 +73,7 @@ export const MIN_TOKEN_LENGTH = 32;
 const DEFAULT_SYSTEM_PROMPT =
   "This message comes from a push-to-talk voice page, often used while driving. " +
   "Your reply will be read aloud. Answer in short spoken sentences. " +
-  "No markdown, no tables, no lists, no URLs. Ask before doing anything that sends, deletes or pays.";
+  "No markdown, no tables, no lists, no URLs, no citations or source markers. Ask before doing anything that sends, deletes or pays.";
 
 type Env = Record<string, string | undefined>;
 
